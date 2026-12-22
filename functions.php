@@ -3,13 +3,10 @@ session_start();
 date_default_timezone_set("Asia/Dhaka");
 
 $error = "";        
-$timeout = 1800;    
-
-// ---------- Session ----------
 
 function isLoggedIn($pdo)
 {
-    global $timeout;
+    $timeout = 1800;    
     if (!isset($_SESSION["user_id"])) {
         return false;
     }
@@ -26,6 +23,7 @@ function isLoggedIn($pdo)
 }
 
 // Only this role may open the page
+
 function requireRole($pdo, $role)
 {
     if (!isLoggedIn($pdo)) {
@@ -51,9 +49,9 @@ function redirect($page)
 
 function input($name)
 {
-    return trim($_POST[$name] ?? "");
-}
+    return trim($_POST[$name] ?? "");}
 
+    // Keep what the user typed after an error
 
 function old($name, $saved = "")
 {
@@ -71,6 +69,8 @@ function checkPassword($password)
     return "";
 }
 
+
+// Make text safe before printing it
 
 function e($text)
 {

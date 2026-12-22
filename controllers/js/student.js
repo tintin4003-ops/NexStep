@@ -45,7 +45,7 @@ function confirmCancel()
 {
     return confirm("Are you sure you want to cancel this registration?");
 }
-// AJAX: load the posts that match the search box and the type list
+
 function searchPosts()
 {
     var text = document.getElementById("search").value;
@@ -68,7 +68,7 @@ function searchPosts()
     xhttp.open("GET", "../controllers/ajax.php?action=posts&q=" + encodeURIComponent(text) + "&type=" + encodeURIComponent(type), true);
     xhttp.send();
 }
-// The same job as htmlspecialchars() in PHP
+
 function safe(text)
 {
  var div = document.createElement("div");

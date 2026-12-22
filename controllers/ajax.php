@@ -1,5 +1,5 @@
 <?php
-// Every AJAX request comes here. The answer is always JSON.
+
 require "../controllers/UserController.php";
 require "../controllers/PostController.php";
 header("Content-Type: application/json");

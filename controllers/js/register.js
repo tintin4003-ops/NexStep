@@ -59,14 +59,14 @@ function validateRegister()
     return true;
 }
 
-// ajax: ask php if this email is already used
+
 function checkEmail()
 {
    var email = document.getElementById("email").value;
     var xhttp = new XMLHttpRequest();
     xhttp.onreadystatechange = function () {
     if (this.readyState == 4 && this.status == 200) {
-     var data = JSON.parse(this.responseText); // {"taken": true}
+     var data = JSON.parse(this.responseText); 
     var message = data.taken ? "This email is already registered." :"";
     document.getElementById("emailMessage").textContent = message;
             }

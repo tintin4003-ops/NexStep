@@ -7,7 +7,7 @@ class UserController
 {
     private $users;
 
-    // No $role = public page (login, register)
+    
     public function __construct($pdo, $role = "")
     {
         $this->users = new User($pdo);
@@ -16,7 +16,7 @@ class UserController
         }
     }
 
-    // ---------- Login and register ----------
+    
 
     public function login()
     {
@@ -32,14 +32,14 @@ class UserController
             return "Your account is suspended. Please contact the admin.";
         }
 
-        // Session: who is logged in
+        
         session_regenerate_id(true);
         $_SESSION["user_id"] = $user["id"];
         $_SESSION["name"] = $user["name"];
         $_SESSION["role"] = $user["role"];
         $_SESSION["last_active"] = time();
 
-        // Cookie: remember only the email, for 30 days
+       
         if (isset($_POST["remember"])) {
             setcookie("email", $user["email"], time() + 86400 * 30, "/");
         } else {
@@ -81,13 +81,13 @@ class UserController
         redirect("login.php");
     }
 
-    // AJAX: {"taken": true} or {"taken": false}
+    
     public function emailTaken($email)
     {
         return ["taken" => $this->users->findByEmail(trim($email)) !== false];
     }
 
-    // ---------- Own profile ----------
+    
 
     public function me()
     {
@@ -145,12 +145,15 @@ class UserController
         redirect(dashboard());
     }
 
-    // ---------- Other people ----------
-
-    // Search with a normal GET form (?q=...&role=...)
-    public function people($role = null)
+  
+    public function people($role = "")
     {
-        return $this->users->search(trim($_GET["q"] ?? ""), $role ?? $_GET["role"] ?? "");
+        $text = trim($_GET["q"] ?? "");
+
+        if ($role == "" && isset($_GET["role"])) {
+            $role = $_GET["role"];
+        }
+        return $this->users->search($text, $role);
     }
 
     public function show()
@@ -162,7 +165,7 @@ class UserController
         return $user;
     }
 
-    // ---------- Connections ----------
+   
 
     public function connections()
     {
@@ -179,7 +182,7 @@ class UserController
         return $this->users->findConnection($_SESSION["user_id"], $userId);
     }
 
-    // Handles the buttons Connect, Accept, Decline and Remove
+  
     public function connectionButtons()
     {
         $me = $_SESSION["user_id"];
@@ -198,9 +201,7 @@ class UserController
         }
     }
 
-    // ---------- Admin ----------
-
-    // Handles the buttons Suspend, Activate and Delete
+    
     public function adminButtons()
     {
         if (isset($_POST["suspend"])) {

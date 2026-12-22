@@ -1,10 +1,10 @@
 <?php
-// All SQL about posts and registrations
+
 class Post
 {
     private $pdo;
 
-    // Used by every SELECT: the post + author name + number of registrations
+    
     private $select = "SELECT posts.*, users.name AS author,
         (SELECT COUNT(*) FROM registrations WHERE post_id = posts.id AND status <> 'Rejected') AS taken,
         (SELECT COUNT(*) FROM registrations WHERE post_id = posts.id AND status = 'Pending') AS pending
@@ -22,7 +22,7 @@ class Post
         return $stmt;
     }
 
-    // ---------- Posts ----------
+  
 
     public function find($id)
     {
@@ -39,7 +39,7 @@ class Post
         return $this->run($this->select . "WHERE user_id = ? ORDER BY posts.id DESC", [$userId])->fetchAll();
     }
 
-    // Visible posts only. "" for $type means all types.
+    
     public function search($text, $type)
     {
         $like = "%" . $text . "%";
@@ -48,7 +48,7 @@ class Post
         return $this->run($sql, [$like, $like, $type, $type])->fetchAll();
     }
 
-    // $p is the checked array from PostController->save()
+   
     public function create($userId, $p)
     {
         $sql = "INSERT INTO posts (user_id, type, title, body, date, seats, place, category, company, link, file)
@@ -72,7 +72,7 @@ class Post
         $this->run("DELETE FROM posts WHERE id = ?", [$id]);
     }
 
-    // ---------- Registrations ----------
+    
 
     public function register($postId, $studentId, $note)
     {
@@ -84,7 +84,7 @@ class Post
         return $this->run("SELECT * FROM registrations WHERE post_id = ? AND student_id = ?", [$postId, $studentId])->fetch();
     }
 
-    // For the student's list
+   
     public function registrationsOfStudent($studentId)
     {
         $sql = "SELECT registrations.*, posts.title, posts.type, posts.date FROM registrations
@@ -92,7 +92,7 @@ class Post
         return $this->run($sql, [$studentId])->fetchAll();
     }
 
-    // For the mentor or NGO that owns the post
+    
     public function registrationsOfPost($postId)
     {
         $sql = "SELECT registrations.*, users.name FROM registrations
@@ -100,11 +100,14 @@ class Post
         return $this->run($sql, [$postId])->fetchAll();
     }
 
-    // Changes the status only if the post belongs to $ownerId
-    public function setRegistrationStatus($id, $status, $ownerId)
+    public function findRegistration($id)
     {
-        $sql = "UPDATE registrations SET status = ? WHERE id = ? AND post_id IN (SELECT id FROM posts WHERE user_id = ?)";
-        $this->run($sql, [$status, $id, $ownerId]);
+        return $this->run("SELECT * FROM registrations WHERE id = ?", [$id])->fetch();
+    }
+
+    public function setRegistrationStatus($id, $status)
+    {
+        $this->run("UPDATE registrations SET status = ? WHERE id = ?", [$status, $id]);
     }
 
     public function cancelRegistration($id, $studentId)

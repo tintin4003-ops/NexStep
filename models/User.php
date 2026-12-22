@@ -1,5 +1,5 @@
 <?php
-// All SQL about users, connections and warnings
+
 class User
 {
     private $pdo;
@@ -9,7 +9,7 @@ class User
         $this->pdo = $pdo;
     }
 
-    // Prepared statement: the values are never part of the SQL text
+    
     private function run($sql, $values = [])
     {
         $stmt = $this->pdo->prepare($sql);
@@ -17,7 +17,7 @@ class User
         return $stmt;
     }
 
-    // ---------- Users ----------
+    
 
     public function find($id)
     {
@@ -29,7 +29,7 @@ class User
         return $this->run("SELECT * FROM users WHERE email = ?", [$email])->fetch();
     }
 
-    // "" for $role means all roles. Admins are never listed.
+  
     public function search($text, $role)
     {
         $like = "%" . $text . "%";
@@ -66,17 +66,26 @@ class User
         $this->run("DELETE FROM users WHERE id = ? AND role <> 'admin'", [$id]);
     }
 
-    // ---------- Connections ----------
+    
 
     public function connections($id)
     {
+        
         $sql = "SELECT users.*, connections.id AS connection_id FROM connections
-                JOIN users ON users.id = IF(sender_id = ?, receiver_id, sender_id)
-                WHERE (sender_id = ? OR receiver_id = ?) AND connections.status = 'Accepted'";
-        return $this->run($sql, [$id, $id, $id])->fetchAll();
+                JOIN users ON users.id = receiver_id
+                WHERE sender_id = ? AND connections.status = 'Accepted'";
+        $sent = $this->run($sql, [$id])->fetchAll();
+
+        
+        $sql = "SELECT users.*, connections.id AS connection_id FROM connections
+                JOIN users ON users.id = sender_id
+                WHERE receiver_id = ? AND connections.status = 'Accepted'";
+        $received = $this->run($sql, [$id])->fetchAll();
+
+        return array_merge($sent, $received);     
     }
 
-    // Requests that other people sent to this user
+   
     public function requests($id)
     {
         $sql = "SELECT users.*, connections.id AS connection_id FROM connections
@@ -106,7 +115,7 @@ class User
         $this->run("DELETE FROM connections WHERE id = ? AND (sender_id = ? OR receiver_id = ?)", [$id, $userId, $userId]);
     }
 
-    // ---------- Warnings ----------
+    
 
     public function allWarnings()
     {
